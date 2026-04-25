@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fish Systems — Brad's Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --dark: #111111;
+    --card: #161616;
+    --border: #222222;
+    --accent: #00ff88;
+    --accent2: #ff4444;
+    --accent3: #ffaa00;
+    --text: #f0f0f0;
+    --muted: #666666;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+- { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+background: var(–black);
+color: var(–text);
+font-family: var(–font-body);
+min-height: 100vh;
+overflow-x: hidden;
+}
+
+/* NAV */
+nav {
+position: fixed;
+top: 0; left: 0; right: 0;
+z-index: 100;
+background: rgba(10,10,10,0.95);
+border-bottom: 1px solid var(–border);
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 0 24px;
+height: 56px;
+backdrop-filter: blur(12px);
+}
+
+.nav-logo {
+font-family: var(–font-display);
+font-size: 22px;
+letter-spacing: 2px;
+color: var(–accent);
+}
+
+.nav-tabs {
+display: flex;
+gap: 4px;
+overflow-x: auto;
+}
+
+.nav-tab {
+font-family: var(–font-mono);
+font-size: 11px;
+letter-spacing: 1px;
+text-transform: uppercase;
+padding: 6px 14px;
+border: 1px solid transparent;
+border-radius: 4px;
+cursor: pointer;
+background: none;
+color: var(–muted);
+transition: all 0.2s;
+white-space: nowrap;
+}
+
+.nav-tab:hover { color: var(–text); border-color: var(–border); }
+.nav-tab.active { color: var(–accent); border-color: var(–accent); background: rgba(0,255,136,0.05); }
+
+.nav-date {
+font-family: var(–font-mono);
+font-size: 11px;
+color: var(–muted);
+}
+
+/* MAIN */
+main {
+padding-top: 56px;
+}
+
+.page { display: none; padding: 24px; }
+.page.active { display: block; }
+
+/* HEADER */
+.page-header {
+margin-bottom: 24px;
+}
+
+.page-title {
+font-family: var(–font-display);
+font-size: 48px;
+letter-spacing: 3px;
+color: var(–text);
+line-height: 1;
+}
+
+.page-title span { color: var(–accent); }
+
+.page-sub {
+font-family: var(–font-mono);
+font-size: 12px;
+color: var(–muted);
+margin-top: 6px;
+letter-spacing: 1px;
+}
+
+/* GRID */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.col-span-2 { grid-column: span 2; }
+.col-span-3 { grid-column: span 3; }
+
+/* CARD */
+.card {
+background: var(–card);
+border: 1px solid var(–border);
+border-radius: 8px;
+padding: 20px;
+position: relative;
+overflow: hidden;
+}
+
+.card::before {
+content: ‘’;
+position: absolute;
+top: 0; left: 0; right: 0;
+height: 2px;
+background: var(–accent);
+opacity: 0;
+transition: opacity 0.2s;
+}
+
+.card:hover::before { opacity: 1; }
+
+.card-label {
+font-family: var(–font-mono);
+font-size: 10px;
+letter-spacing: 2px;
+text-transform: uppercase;
+color: var(–muted);
+margin-bottom: 12px;
+}
+
+.card-value {
+font-family: var(–font-display);
+font-size: 42px;
+letter-spacing: 2px;
+line-height: 1;
+color: var(–accent);
+}
+
+.card-sub {
+font-size: 12px;
+color: var(–muted);
+margin-top: 4px;
+font-family: var(–font-mono);
+}
+
+/* STAT ROW */
+.stat-row {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 10px 0;
+border-bottom: 1px solid var(–border);
+}
+
+.stat-row:last-child { border-bottom: none; }
+
+.stat-label {
+font-size: 13px;
+color: var(–text);
+font-family: var(–font-mono);
+}
+
+.stat-val {
+font-family: var(–font-mono);
+font-size: 13px;
+color: var(–accent);
+font-weight: 500;
+}
+
+/* PROGRESS BAR */
+.progress-wrap {
+margin: 16px 0 8px;
+}
+
+.progress-label {
+display: flex;
+justify-content: space-between;
+font-family: var(–font-mono);
+font-size: 11px;
+color: var(–muted);
+margin-bottom: 6px;
+}
+
+.progress-bar {
+height: 6px;
+background: var(–border);
+border-radius: 3px;
+overflow: hidden;
+}
+
+.progress-fill {
+height: 100%;
+background: var(–accent);
+border-radius: 3px;
+transition: width 0.5s ease;
+}
+
+.progress-fill.red { background: var(–accent2); }
+.progress-fill.yellow { background: var(–accent3); }
+
+/* HABIT GRID */
+.habit-grid {
+display: grid;
+grid-template-columns: repeat(7, 1fr);
+gap: 4px;
+margin-top: 8px;
+}
+
+.habit-day-label {
+font-family: var(–font-mono);
+font-size: 9px;
+text-align: center;
+color: var(–muted);
+text-transform: uppercase;
+padding-bottom: 4px;
+}
+
+.habit-dot {
+width: 100%;
+aspect-ratio: 1;
+border-radius: 3px;
+background: var(–border);
+cursor: pointer;
+transition: all 0.15s;
+border: 1px solid transparent;
+}
+
+.habit-dot.done { background: var(–accent); }
+.habit-dot.missed { background: var(–accent2); opacity: 0.6; }
+.habit-dot:hover { border-color: var(–accent); }
+
+/* CHECKLIST */
+.checklist-item {
+display: flex;
+align-items: center;
+gap: 12px;
+padding: 10px 0;
+border-bottom: 1px solid var(–border);
+cursor: pointer;
+}
+
+.checklist-item:last-child { border-bottom: none; }
+
+.check-box {
+width: 18px;
+height: 18px;
+border: 1.5px solid var(–muted);
+border-radius: 3px;
+flex-shrink: 0;
+display: flex;
+align-items: center;
+justify-content: center;
+transition: all 0.15s;
+}
+
+.checklist-item.done .check-box {
+background: var(–accent);
+border-color: var(–accent);
+}
+
+.checklist-item.done .check-box::after {
+content: ‘✓’;
+font-size: 11px;
+color: var(–black);
+font-weight: 700;
+}
+
+.checklist-item.done .check-text {
+text-decoration: line-through;
+color: var(–muted);
+}
+
+.check-text {
+font-size: 13px;
+font-family: var(–font-mono);
+color: var(–text);
+}
+
+.check-date {
+font-family: var(–font-mono);
+font-size: 10px;
+color: var(–muted);
+margin-left: auto;
+}
+
+/* BADGE */
+.badge {
+display: inline-block;
+font-family: var(–font-mono);
+font-size: 10px;
+letter-spacing: 1px;
+text-transform: uppercase;
+padding: 3px 8px;
+border-radius: 3px;
+border: 1px solid;
+}
+
+.badge-green { color: var(–accent); border-color: var(–accent); background: rgba(0,255,136,0.05); }
+.badge-red { color: var(–accent2); border-color: var(–accent2); background: rgba(255,68,68,0.05); }
+.badge-yellow { color: var(–accent3); border-color: var(–accent3); background: rgba(255,170,0,0.05); }
+
+/* INPUT */
+.input-row {
+display: flex;
+gap: 8px;
+margin-top: 12px;
+}
+
+input[type=“number”], input[type=“text”], input[type=“date”] {
+background: var(–black);
+border: 1px solid var(–border);
+border-radius: 4px;
+color: var(–text);
+font-family: var(–font-mono);
+font-size: 13px;
+padding: 8px 12px;
+flex: 1;
+outline: none;
+transition: border-color 0.2s;
+}
+
+input:focus { border-color: var(–accent); }
+
+.btn {
+background: var(–accent);
+color: var(–black);
+border: none;
+border-radius: 4px;
+padding: 8px 16px;
+font-family: var(–font-mono);
+font-size: 12px;
+font-weight: 500;
+letter-spacing: 1px;
+text-transform: uppercase;
+cursor: pointer;
+transition: opacity 0.15s;
+white-space: nowrap;
+}
+
+.btn:hover { opacity: 0.85; }
+.btn-ghost {
+background: none;
+color: var(–accent);
+border: 1px solid var(–accent);
+}
+.btn-ghost:hover { background: rgba(0,255,136,0.08); opacity: 1; }
+.btn-red { background: var(–accent2); }
+
+/* SECTION TITLE */
+.section-title {
+font-family: var(–font-display);
+font-size: 20px;
+letter-spacing: 2px;
+color: var(–text);
+margin-bottom: 16px;
+margin-top: 28px;
+text-transform: uppercase;
+}
+
+.section-title:first-child { margin-top: 0; }
+
+/* MILESTONE */
+.milestone-row {
+display: flex;
+align-items: center;
+gap: 16px;
+padding: 12px 0;
+border-bottom: 1px solid var(–border);
+}
+
+.milestone-row:last-child { border-bottom: none; }
+
+.milestone-month {
+font-family: var(–font-display);
+font-size: 18px;
+letter-spacing: 1px;
+color: var(–muted);
+width: 100px;
+flex-shrink: 0;
+}
+
+.milestone-target {
+font-family: var(–font-mono);
+font-size: 13px;
+color: var(–text);
+flex: 1;
+}
+
+.milestone-clients {
+font-family: var(–font-display);
+font-size: 24px;
+color: var(–accent);
+letter-spacing: 1px;
+}
+
+/* IDENTITY */
+.identity-block {
+background: linear-gradient(135deg, rgba(0,255,136,0.05), rgba(0,255,136,0.02));
+border: 1px solid rgba(0,255,136,0.2);
+border-radius: 8px;
+padding: 24px;
+font-family: var(–font-display);
+font-size: 22px;
+letter-spacing: 2px;
+line-height: 1.5;
+color: var(–text);
+text-align: center;
+margin-bottom: 20px;
+}
+
+/* SCRIPT */
+.script-block {
+background: var(–black);
+border: 1px solid var(–border);
+border-radius: 6px;
+padding: 16px;
+margin-bottom: 12px;
+}
+
+.script-label {
+font-family: var(–font-mono);
+font-size: 10px;
+letter-spacing: 2px;
+text-transform: uppercase;
+color: var(–accent);
+margin-bottom: 8px;
+}
+
+.script-text {
+font-size: 13px;
+line-height: 1.7;
+color: var(–text);
+font-family: var(–font-mono);
+}
+
+.script-note {
+font-size: 11px;
+color: var(–muted);
+font-style: italic;
+margin: 6px 0;
+}
+
+/* WEIGHT LOG */
+.weight-entry {
+display: flex;
+align-items: center;
+gap: 12px;
+padding: 8px 0;
+border-bottom: 1px solid var(–border);
+}
+
+.weight-entry:last-child { border-bottom: none; }
+
+.weight-date { font-family: var(–font-mono); font-size: 11px; color: var(–muted); width: 80px; }
+.weight-val { font-family: var(–font-display); font-size: 22px; color: var(–accent); letter-spacing: 1px; }
+.weight-delta { font-family: var(–font-mono); font-size: 11px; }
+.weight-delta.up { color: var(–accent); }
+.weight-delta.down { color: var(–accent2); }
+
+/* TIMER */
+.timer-display {
+font-family: var(–font-display);
+font-size: 64px;
+letter-spacing: 4px;
+color: var(–accent);
+text-align: center;
+margin: 16px 0;
+}
+
+/* MRR */
+.mrr-bar-wrap { margin: 8px 0; }
+.mrr-bar-label {
+display: flex;
+justify-content: space-between;
+font-family: var(–font-mono);
+font-size: 11px;
+color: var(–muted);
+margin-bottom: 4px;
+}
+
+/* DAILY TASK */
+.daily-task {
+background: linear-gradient(135deg, rgba(0,255,136,0.08), rgba(0,255,136,0.02));
+border: 1px solid rgba(0,255,136,0.3);
+border-radius: 8px;
+padding: 20px;
+margin-bottom: 16px;
+}
+
+.daily-task-label {
+font-family: var(–font-mono);
+font-size: 10px;
+letter-spacing: 2px;
+text-transform: uppercase;
+color: var(–accent);
+margin-bottom: 8px;
+}
+
+.daily-task-text {
+font-family: var(–font-display);
+font-size: 28px;
+letter-spacing: 2px;
+color: var(–text);
+line-height: 1.2;
+}
+
+/* DIVIDER */
+.divider {
+height: 1px;
+background: var(–border);
+margin: 20px 0;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+.grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+.col-span-2, .col-span-3 { grid-column: span 1; }
+.page-title { font-size: 36px; }
+}
+
+/* ANIMATIONS */
+@keyframes pulse {
+0%, 100% { opacity: 1; }
+50% { opacity: 0.5; }
+}
+
+.live-dot {
+width: 8px;
+height: 8px;
+background: var(–accent);
+border-radius: 50%;
+display: inline-block;
+animation: pulse 2s infinite;
+margin-right: 6px;
+}
+
+/* TEXTAREA */
+textarea {
+background: var(–black);
+border: 1px solid var(–border);
+border-radius: 4px;
+color: var(–text);
+font-family: var(–font-mono);
+font-size: 12px;
+padding: 10px 12px;
+width: 100%;
+resize: vertical;
+outline: none;
+line-height: 1.6;
+transition: border-color 0.2s;
+}
+
+textarea:focus { border-color: var(–accent); }
+
+.tag {
+font-family: var(–font-mono);
+font-size: 10px;
+color: var(–muted);
+letter-spacing: 1px;
+}
+
+select {
+background: var(–black);
+border: 1px solid var(–border);
+border-radius: 4px;
+color: var(–text);
+font-family: var(–font-mono);
+font-size: 12px;
+padding: 8px 12px;
+outline: none;
+cursor: pointer;
+}
+
+select:focus { border-color: var(–accent); }
+</style>
+
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">FISH SYSTEMS</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('overview')">Overview</button>
+    <button class="nav-tab" onclick="showPage('habits')">Habits</button>
+    <button class="nav-tab" onclick="showPage('business')">Business</button>
+    <button class="nav-tab" onclick="showPage('body')">Body</button>
+    <button class="nav-tab" onclick="showPage('script')">Script</button>
+    <button class="nav-tab" onclick="showPage('checklist')">Checklist</button>
+    <button class="nav-tab" onclick="showPage('mindset')">Mindset</button>
+    <button class="nav-tab" onclick="showPage('investing')">Investing</button>
+  </div>
+  <div class="nav-date" id="navDate"></div>
+</nav>
+
+<!-- OVERVIEW -->
+
+<div class="page active" id="page-overview">
+  <div class="page-header">
+    <div class="page-title">COMMAND <span>CENTER</span></div>
+    <div class="page-sub"><span class="live-dot"></span>APRIL 27, 2026 — DAY 1 OF 365</div>
+  </div>
+
+  <div class="identity-block">
+    "I am a jacked, disciplined, 15-year-old entrepreneur doing what grown men won't. I run a $10K a month business, I'm respected everywhere I go, and I outwork everyone around me. I am that guy."
+  </div>
+
+  <div class="daily-task">
+    <div class="daily-task-label">Today's Main Fish Systems Task</div>
+    <div class="daily-task-text" id="dailyTask">Record Loom video using demo site template</div>
+    <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+      <input type="text" id="taskInput" placeholder="Update today's main task..." style="flex:1; min-width:200px;">
+      <button class="btn" onclick="updateDailyTask()">Set Task</button>
+    </div>
+  </div>
+
+  <div class="grid-4" style="margin-bottom:16px;">
+    <div class="card">
+      <div class="card-label">Day</div>
+      <div class="card-value" id="dayCount">1</div>
+      <div class="card-sub">of 365</div>
+    </div>
+    <div class="card">
+      <div class="card-label">MRR</div>
+      <div class="card-value">$<span id="overviewMRR">0</span></div>
+      <div class="card-sub">goal: $10,000</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Leads</div>
+      <div class="card-value" id="overviewLeads">1015</div>
+      <div class="card-sub">goal: 2,500</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Weight</div>
+      <div class="card-value" id="overviewWeight">174</div>
+      <div class="card-sub">goal: 200 lbs</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-label">Transformation Progress</div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Day 1</span><span id="dayPct">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="dayBar" style="width:0%"></div></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Leads to 2,500</span><span id="leadPct">41%</span></div>
+        <div class="progress-bar"><div class="progress-fill yellow" id="leadBar" style="width:41%"></div></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>MRR to $10K</span><span id="mrrPct">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill red" id="mrrBar" style="width:0%"></div></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Weight to 200 lbs</span><span id="weightPct">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="weightBar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+```
+<div class="card">
+  <div class="card-label">Today's Schedule</div>
+  <div class="stat-row"><span class="stat-label">6:15</span><span class="stat-val">Wake — No Phone</span></div>
+  <div class="stat-row"><span class="stat-label">6:15</span><span class="stat-val">Cold Shower</span></div>
+  <div class="stat-row"><span class="stat-label">6:25</span><span class="stat-val">Stretch 10 min</span></div>
+  <div class="stat-row"><span class="stat-label">6:35</span><span class="stat-val">Breakfast</span></div>
+  <div class="stat-row"><span class="stat-label">7:15</span><span class="stat-val">School</span></div>
+  <div class="stat-row"><span class="stat-label">3:00</span><span class="stat-val">Snack + Water</span></div>
+  <div class="stat-row"><span class="stat-label">3:30</span><span class="stat-val">Lift 1 Hour</span></div>
+  <div class="stat-row"><span class="stat-label">4:30</span><span class="stat-val">100 Leads</span></div>
+  <div class="stat-row"><span class="stat-label">5:30</span><span class="stat-val">Fish Systems Work</span></div>
+  <div class="stat-row"><span class="stat-label">9:00</span><span class="stat-val">Read + Bible + Journal</span></div>
+  <div class="stat-row"><span class="stat-label">10:00</span><span class="stat-val">Sleep</span></div>
+</div>
+```
+
+  </div>
+
+  <div class="section-title">Milestone Map</div>
+  <div class="card">
+    <div id="milestoneList">
+      <div class="milestone-row">
+        <div class="milestone-month">JUNE</div>
+        <div class="milestone-target">Launch — 100 calls/day</div>
+        <div class="milestone-clients">1–3</div>
+        <div class="badge badge-yellow">UPCOMING</div>
+      </div>
+      <div class="milestone-row">
+        <div class="milestone-month">JULY</div>
+        <div class="milestone-target">Build momentum</div>
+        <div class="milestone-clients">5</div>
+        <div class="badge badge-yellow">UPCOMING</div>
+      </div>
+      <div class="milestone-row">
+        <div class="milestone-month">AUG</div>
+        <div class="milestone-target">$10K MRR goal</div>
+        <div class="milestone-clients">8</div>
+        <div class="badge badge-yellow">UPCOMING</div>
+      </div>
+      <div class="milestone-row">
+        <div class="milestone-month">SEP</div>
+        <div class="milestone-target">Scale systems</div>
+        <div class="milestone-clients">11</div>
+        <div class="badge badge-yellow">UPCOMING</div>
+      </div>
+      <div class="milestone-row">
+        <div class="milestone-month">OCT</div>
+        <div class="milestone-target">Automate outreach</div>
+        <div class="milestone-clients">14</div>
+        <div class="badge badge-yellow">UPCOMING</div>
+      </div>
+      <div class="milestone-row">
+        <div class="milestone-month">NOV</div>
+        <div class="milestone-target">Referral system</div>
+        <div class="milestone-clients">17</div>
+        <div class="badge badge-yellow">UPCOMING</div>
+      </div>
+      <div class="milestone-row">
+        <div class="milestone-month">DEC</div>
+        <div class="milestone-target">End of year push</div>
+        <div class="milestone-clients">19</div>
+        <div class="badge badge-yellow">UPCOMING</div>
+      </div>
+      <div class="milestone-row">
+        <div class="milestone-month">JAN</div>
+        <div class="milestone-target">New year scale</div>
+        <div class="milestone-clients">21</div>
+        <div class="badge badge-yellow">UPCOMING</div>
+      </div>
+      <div class="milestone-row">
+        <div class="milestone-month">FEB</div>
+        <div class="milestone-target">Lock in retention</div>
+        <div class="milestone-clients">22</div>
+        <div class="badge badge-yellow">UPCOMING</div>
+      </div>
+      <div class="milestone-row">
+        <div class="milestone-month">MAR</div>
+        <div class="milestone-target">Final push</div>
+        <div class="milestone-clients">23</div>
+        <div class="badge badge-yellow">UPCOMING</div>
+      </div>
+      <div class="milestone-row">
+        <div class="milestone-month">APR 27</div>
+        <div class="milestone-target">$10K MRR — That Guy</div>
+        <div class="milestone-clients">23+</div>
+        <div class="badge badge-green">GOAL</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HABITS -->
+
+<div class="page" id="page-habits">
+  <div class="page-header">
+    <div class="page-title">HABIT <span>TRACKER</span></div>
+    <div class="page-sub">365 DAYS — STACK THE STREAK</div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:16px;">
+    <div class="card">
+      <div class="card-label">Current Streak</div>
+      <div class="card-value" id="streakCount">0</div>
+      <div class="card-sub">days in a row — all habits</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Today's Score</div>
+      <div class="card-value" id="todayScore">0/9</div>
+      <div class="card-sub">habits completed</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-label">Today's Habits — <span id="todayDateHabit"></span></div>
+    <div id="habitCheckList"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">This Week</div>
+    <div style="display:grid; grid-template-columns: repeat(7,1fr); gap:8px; margin-top:12px; text-align:center;">
+      <div class="habit-day-label">MON</div>
+      <div class="habit-day-label">TUE</div>
+      <div class="habit-day-label">WED</div>
+      <div class="habit-day-label">THU</div>
+      <div class="habit-day-label">FRI</div>
+      <div class="habit-day-label">SAT</div>
+      <div class="habit-day-label">SUN</div>
+    </div>
+    <div id="weekGrid" style="display:grid; grid-template-columns: repeat(7,1fr); gap:8px;"></div>
+  </div>
+
+  <div class="section-title">Stretch Routine</div>
+  <div class="card">
+    <div class="stat-row"><span class="stat-label">1. Chest Opener</span><span class="stat-val">60 sec</span></div>
+    <div class="stat-row"><span class="stat-label">2. Hip Flexor Lunge</span><span class="stat-val">60 sec each side</span></div>
+    <div class="stat-row"><span class="stat-label">3. Cat-Cow</span><span class="stat-val">60 sec</span></div>
+    <div class="stat-row"><span class="stat-label">4. Deep Squat Hold</span><span class="stat-val">60 sec</span></div>
+    <div class="stat-row"><span class="stat-label">5. Hamstring Stretch</span><span class="stat-val">45 sec each side</span></div>
+    <div class="stat-row"><span class="stat-label">6. Pull Through Stretch</span><span class="stat-val">60 sec each side</span></div>
+  </div>
+</div>
+
+<!-- BUSINESS -->
+
+<div class="page" id="page-business">
+  <div class="page-header">
+    <div class="page-title">FISH <span>SYSTEMS</span></div>
+    <div class="page-sub">$497/MONTH — $442.29 NET — GOAL: 23 CLIENTS</div>
+  </div>
+
+  <div class="grid-4" style="margin-bottom:16px;">
+    <div class="card">
+      <div class="card-label">Clients</div>
+      <div class="card-value" id="clientCount">0</div>
+      <div class="card-sub">goal: 23</div>
+    </div>
+    <div class="card">
+      <div class="card-label">MRR</div>
+      <div class="card-value">$<span id="mrrDisplay">0</span></div>
+      <div class="card-sub">goal: $10,000</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Leads</div>
+      <div class="card-value" id="leadsDisplay">1015</div>
+      <div class="card-sub">goal: 2,500</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Zooms Booked</div>
+      <div class="card-value" id="zoomsDisplay">0</div>
+      <div class="card-sub">this month</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-label">Update Stats</div>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
+        <div class="input-row">
+          <input type="number" id="inputClients" placeholder="Clients closed">
+          <button class="btn" onclick="updateClients()">Update</button>
+        </div>
+        <div class="input-row">
+          <input type="number" id="inputLeads" placeholder="Total leads scraped">
+          <button class="btn" onclick="updateLeads()">Update</button>
+        </div>
+        <div class="input-row">
+          <input type="number" id="inputZooms" placeholder="Zooms booked">
+          <button class="btn" onclick="updateZooms()">Update</button>
+        </div>
+        <div class="input-row">
+          <input type="number" id="inputCalls" placeholder="Calls made today">
+          <button class="btn" onclick="logCalls()">Log</button>
+        </div>
+      </div>
+    </div>
+
+```
+<div class="card">
+  <div class="card-label">Revenue Breakdown</div>
+  <div class="stat-row"><span class="stat-label">Price per client</span><span class="stat-val">$497/mo</span></div>
+  <div class="stat-row"><span class="stat-label">Wix cost</span><span class="stat-val">-$40/mo</span></div>
+  <div class="stat-row"><span class="stat-label">Stripe fee (avg)</span><span class="stat-val">-$14.71</span></div>
+  <div class="stat-row"><span class="stat-label">Net per client</span><span class="stat-val">$442.29</span></div>
+  <div class="divider"></div>
+  <div class="stat-row"><span class="stat-label">Clients needed for $10K</span><span class="stat-val">23</span></div>
+  <div class="stat-row"><span class="stat-label">Current projected MRR</span><span class="stat-val" id="projectedMRR">$0</span></div>
+  <div class="stat-row"><span class="stat-label">Gap to $10K</span><span class="stat-val" id="mrrGap">$10,000</span></div>
+</div>
+```
+
+  </div>
+
+  <div class="section-title">Lead Pipeline</div>
+  <div class="card">
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Leads Scraped</span><span id="leadProgress">1,015 / 2,500</span></div>
+      <div class="progress-bar"><div class="progress-fill yellow" id="leadProgressBar" style="width:41%"></div></div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Clients Closed</span><span id="clientProgress">0 / 23</span></div>
+      <div class="progress-bar"><div class="progress-fill red" id="clientProgressBar" style="width:0%"></div></div>
+    </div>
+    <div style="margin-top:16px;">
+      <div class="card-label">States Scraped</div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+        <span class="badge badge-green">MD</span>
+        <span class="badge badge-green">VA</span>
+        <span class="badge badge-green">NC</span>
+        <span class="badge badge-green">SC</span>
+        <span class="badge badge-green">DE</span>
+        <span class="badge badge-yellow">PA — Next</span>
+        <span class="badge badge-red">GA</span>
+        <span class="badge badge-red">FL</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Pre-Launch Checklist</div>
+  <div class="card" id="launchChecklist"></div>
+
+  <div class="section-title">Daily Call Log</div>
+  <div class="card">
+    <div class="card-label">Calls Made — Running Total</div>
+    <div id="callLog" style="margin-top:12px;">
+      <div style="color:var(--muted); font-family:var(--font-mono); font-size:12px;">No calls logged yet. Starts June 1.</div>
+    </div>
+  </div>
+</div>
+
+<!-- BODY -->
+
+<div class="page" id="page-body">
+  <div class="page-header">
+    <div class="page-title">BODY <span>TRACKER</span></div>
+    <div class="page-sub">174 LBS NOW — 200 LBS GOAL — LEAN AND JACKED</div>
+  </div>
+
+  <div class="grid-4" style="margin-bottom:16px;">
+    <div class="card">
+      <div class="card-label">Current Weight</div>
+      <div class="card-value" id="currentWeight">174</div>
+      <div class="card-sub">lbs</div>
+    </div>
+    <div class="card">
+      <div class="card-label">To Gain</div>
+      <div class="card-value" id="toGain">26</div>
+      <div class="card-sub">lbs to goal</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Daily Calories</div>
+      <div class="card-value" id="calorieDisplay">0</div>
+      <div class="card-sub">goal: 3,600</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Water</div>
+      <div class="card-value" id="waterDisplay">0</div>
+      <div class="card-sub">oz — goal: 100</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-label">Log Today</div>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
+        <div class="input-row">
+          <input type="number" id="inputWeight" placeholder="Weight (lbs)">
+          <button class="btn" onclick="logWeight()">Log Weight</button>
+        </div>
+        <div class="input-row">
+          <input type="number" id="inputCalories" placeholder="Calories today">
+          <button class="btn" onclick="logCalories()">Log Cals</button>
+        </div>
+        <div class="input-row">
+          <input type="number" id="inputWater" placeholder="Water (oz)">
+          <button class="btn" onclick="logWater()">Log Water</button>
+        </div>
+      </div>
+      <div class="progress-wrap" style="margin-top:16px;">
+        <div class="progress-label"><span>Calories</span><span id="calPct">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill yellow" id="calBar" style="width:0%"></div></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Water</span><span id="waterPct">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="waterBar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+```
+<div class="card">
+  <div class="card-label">Weight Log</div>
+  <div id="weightLog">
+    <div class="weight-entry">
+      <div class="weight-date">Apr 20</div>
+      <div class="weight-val">174</div>
+      <div class="weight-delta">Starting weight</div>
+    </div>
+  </div>
+</div>
+```
+
+  </div>
+
+  <div class="section-title">Lifting Split</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-label">Push Day — Mon / Fri</div>
+      <div class="stat-row"><span class="stat-label">Bench Press</span><span class="stat-val">4 sets × 10-15</span></div>
+      <div class="stat-row"><span class="stat-label">Incline Bench</span><span class="stat-val">3 sets × 10-15</span></div>
+      <div class="stat-row"><span class="stat-label">Shoulder Press</span><span class="stat-val">3 sets × 10-15</span></div>
+      <div class="stat-row"><span class="stat-label">Lateral Raise</span><span class="stat-val">3 sets × 10-15</span></div>
+      <div class="stat-row"><span class="stat-label">OHT Extension</span><span class="stat-val">3 sets × 10-15</span></div>
+      <div class="stat-row"><span class="stat-label">Chest Fly</span><span class="stat-val">2 sets × 10-15</span></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Pull Day — Tue / Sat</div>
+      <div class="stat-row"><span class="stat-label">Chest Supported Row</span><span class="stat-val">4 sets × 10-15</span></div>
+      <div class="stat-row"><span class="stat-label">Bent Over Row</span><span class="stat-val">3 sets × 10-15</span></div>
+      <div class="stat-row"><span class="stat-label">Bicep Curl</span><span class="stat-val">3 sets × 10-15</span></div>
+      <div class="stat-row"><span class="stat-label">Hammer Curl</span><span class="stat-val">3 sets × 10-15</span></div>
+      <div class="stat-row"><span class="stat-label">Rear Delt Fly</span><span class="stat-val">3 sets × 10-15</span></div>
+      <div class="stat-row"><span class="stat-label">Assisted Pull Ups</span><span class="stat-val">2 sets × max</span></div>
+      <div class="stat-row"><span class="stat-label">Shrugs</span><span class="stat-val">2 sets × 10-15</span></div>
+    </div>
+  </div>
+
+  <div class="section-title">Weekly Schedule</div>
+  <div class="card">
+    <div class="stat-row"><span class="stat-label">Monday</span><span class="stat-val">Push + PT 5:30</span></div>
+    <div class="stat-row"><span class="stat-label">Tuesday</span><span class="stat-val">Pull</span></div>
+    <div class="stat-row"><span class="stat-label">Wednesday</span><span class="stat-val">Rest + Lax 6:30</span></div>
+    <div class="stat-row"><span class="stat-label">Thursday</span><span class="stat-val">PT 4:00</span></div>
+    <div class="stat-row"><span class="stat-label">Friday</span><span class="stat-val">Push</span></div>
+    <div class="stat-row"><span class="stat-label">Saturday</span><span class="stat-val">Pull</span></div>
+    <div class="stat-row"><span class="stat-label">Sunday</span><span class="stat-val">Rest + Golf Sim</span></div>
+  </div>
+
+  <div class="section-title">Stretch Timer</div>
+  <div class="card" style="text-align:center;">
+    <div class="timer-display" id="timerDisplay">01:00</div>
+    <div style="font-family:var(--font-mono); font-size:12px; color:var(--muted); margin-bottom:16px;" id="timerExercise">Press Start</div>
+    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+      <button class="btn" onclick="startTimer()">Start</button>
+      <button class="btn btn-ghost" onclick="pauseTimer()">Pause</button>
+      <button class="btn btn-ghost" onclick="resetTimer()">Reset</button>
+      <button class="btn btn-ghost" onclick="nextExercise()">Next</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPT -->
+
+<div class="page" id="page-script">
+  <div class="page-header">
+    <div class="page-title">SALES <span>SCRIPTS</span></div>
+    <div class="page-sub">KNOW THESE COLD — JUNE 1 YOU'RE DIALING</div>
+  </div>
+
+  <div class="section-title">Cold Call Script</div>
+  <div class="card">
+    <div class="script-block">
+      <div class="script-label">Opener</div>
+      <div class="script-text">"Hey, is this the owner of [Business Name]?"</div>
+      <div class="script-note">(yes)</div>
+      <div class="script-text">"Hey [Name], I was actually trying to find your business online earlier and couldn't find a website or anything — are you guys still taking on new customers?"</div>
+      <div class="script-note">(yes)</div>
+    </div>
+    <div class="script-block">
+      <div class="script-label">The Pitch</div>
+      <div class="script-text">"Perfect — so I actually already built you a website and got your full system ready to go. It's designed to get you an extra 8-900 bucks a month in new jobs. Can we jump on a quick Zoom this week so I can show it to you live?"</div>
+      <div class="script-note">(yes)</div>
+    </div>
+    <div class="script-block">
+      <div class="script-label">Lock It</div>
+      <div class="script-text">"What's the best email to send the invite to? And is this still the best number for you?"</div>
+      <div class="script-note">(locked)</div>
+      <div class="script-text">"Awesome. Talk soon [Name]."</div>
+    </div>
+  </div>
+
+  <div class="section-title">Gatekeeper</div>
+  <div class="card">
+    <div class="script-block">
+      <div class="script-text">"Hey — is [Owner] around? It's Brad."</div>
+      <div class="script-note">(what's it about)</div>
+      <div class="script-text">"Yeah I actually already built something for his business — just wanted to show him real quick."</div>
+      <div class="script-note">(not available)</div>
+      <div class="script-text">"No worries — when's he usually around? I'll try back."</div>
+      <div class="script-note">(leave a message)</div>
+      <div class="script-text">"Yeah just tell him Brad called — I already built something for [Business Name] and wanted to show him. He can reach me at [number]."</div>
+    </div>
+  </div>
+
+  <div class="section-title">Voicemail</div>
+  <div class="card">
+    <div class="script-block">
+      <div class="script-text">"Hey [Name], it's Brad from Fish Systems — I already built something for [Business Name] and just wanted to show you real quick. Call me back when you get a second — [number]. Talk soon."</div>
+    </div>
+  </div>
+
+  <div class="section-title">Objections</div>
+  <div class="card">
+    <div class="script-block">
+      <div class="script-label">Too Expensive / How Much?</div>
+      <div class="script-text">"It's $497 a month. What's your average job ticket?"</div>
+      <div class="script-note">(they answer)</div>
+      <div class="script-text">"So literally one or two jobs covers the whole month. The guys I work with pick up 3 to 5 extra jobs a month from this — that's at least 800 bucks more every month."</div>
+    </div>
+    <div class="script-block">
+      <div class="script-label">Not Interested</div>
+      <div class="script-text">"Totally get it — real quick though, is it that you're already slammed and don't need more work? Or more that you've heard this before and it never delivered?"</div>
+    </div>
+    <div class="script-block">
+      <div class="script-label">Too Busy</div>
+      <div class="script-text">"Yeah I get it — the busiest guys always are. But that's kind of the whole point. These systems run 24/7 and you don't have to change a thing."</div>
+    </div>
+    <div class="script-block">
+      <div class="script-label">Already Has a Website</div>
+      <div class="script-text">"I see that. But in today's world a website alone isn't enough. You need connected systems — not booking links that work half the time."</div>
+    </div>
+    <div class="script-block">
+      <div class="script-label">Need to Think About It</div>
+      <div class="script-text">"How about this — let's jump on a quick Zoom and I'll walk you through everything live. If you're still not feeling it after that, no hard feelings at all."</div>
+    </div>
+    <div class="script-block">
+      <div class="script-label">Just Send Info</div>
+      <div class="script-text">"Yeah I can do that — but honestly a PDF isn't gonna show you what I'm talking about the same way seeing it live does. I already built the site. Just 20 minutes, watch it work, and I'll answer everything."</div>
+    </div>
+    <div class="script-block">
+      <div class="script-label">How Many Customers Will I Get?</div>
+      <div class="script-text">"Honestly we can't promise you a number. Think of it like holding water in front of a tired horse. We can't make the horse drink, but our systems make it very likely he will. These tools make it a lot easier for people to find you, trust you, and call you."</div>
+    </div>
+  </div>
+
+  <div class="section-title">The Flow — Know Cold</div>
+  <div class="card">
+    <div class="stat-row"><span class="stat-label">1. Opener</span><span class="stat-val">Get permission. 60 seconds.</span></div>
+    <div class="stat-row"><span class="stat-label">2. Problem</span><span class="stat-val">Make the loss feel real. Pause.</span></div>
+    <div class="stat-row"><span class="stat-label">3. Reveal</span><span class="stat-val">Curiosity not pressure. It's already built.</span></div>
+    <div class="stat-row"><span class="stat-label">4. Ask</span><span class="stat-val">Two options. Close the Zoom.</span></div>
+    <div class="stat-row"><span class="stat-label">5. Objection</span><span class="stat-val">Find the real one. Answer it. Back to close.</span></div>
+  </div>
+</div>
+
+<!-- CHECKLIST -->
+
+<div class="page" id="page-checklist">
+  <div class="page-header">
+    <div class="page-title">LAUNCH <span>CHECKLIST</span></div>
+    <div class="page-sub">EVERYTHING DUE BY JUNE 1</div>
+  </div>
+
+  <div class="card" id="mainChecklist"></div>
+
+  <div class="section-title">Agency Process</div>
+  <div class="card" id="agencyProcess"></div>
+</div>
+
+<!-- MINDSET -->
+
+<div class="page" id="page-mindset">
+  <div class="page-header">
+    <div class="page-title">MINDSET <span>CENTER</span></div>
+    <div class="page-sub">DISCIPLINE BEATS MOTIVATION EVERY TIME</div>
+  </div>
+
+  <div class="identity-block">
+    "I am a jacked, disciplined, 15-year-old entrepreneur doing what grown men won't. I run a $10K a month business, I'm respected everywhere I go, and I outwork everyone around me. I am that guy."
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-label">Pattern Interrupt Protocol</div>
+      <div class="stat-row"><span class="stat-label">Negative thought hits</span><span class="stat-val">20 pushups NOW</span></div>
+      <div class="stat-row"><span class="stat-label">Urge hits</span><span class="stat-val">20 pushups NOW</span></div>
+      <div class="stat-row"><span class="stat-label">Want to quit</span><span class="stat-val">Read identity statement</span></div>
+      <div class="stat-row"><span class="stat-label">Feel lazy</span><span class="stat-val">Start the first habit</span></div>
+      <div class="stat-row"><span class="stat-label">Missed a day</span><span class="stat-val">Don't miss two. Reset tomorrow.</span></div>
+    </div>
+
+```
+<div class="card">
+  <div class="card-label">Weekly Review — Sunday Night</div>
+  <div class="stat-row"><span class="stat-label">Habits hit this week</span><span class="stat-val">___/63</span></div>
+  <div class="stat-row"><span class="stat-label">Leads scraped</span><span class="stat-val">___</span></div>
+  <div class="stat-row"><span class="stat-label">Calories avg</span><span class="stat-val">___</span></div>
+  <div class="stat-row"><span class="stat-label">Weight change</span><span class="stat-val">___</span></div>
+  <div class="stat-row"><span class="stat-label">Week rating</span><span class="stat-val">___ /10</span></div>
+  <div class="stat-row"><span class="stat-label">One word</span><span class="stat-val">LOCKED IN or SOFT</span></div>
+</div>
+```
+
+  </div>
+
+  <div class="section-title">Journal</div>
+  <div class="card">
+    <div class="card-label">3 Goals For Tomorrow</div>
+    <textarea id="journalGoals" rows="4" placeholder="1.&#10;2.&#10;3."></textarea>
+    <div class="input-row" style="margin-top:8px;">
+      <button class="btn" onclick="saveJournal()">Save Goals</button>
+    </div>
+    <div class="divider"></div>
+    <div class="card-label">Notes / Reflection</div>
+    <textarea id="journalNotes" rows="4" placeholder="How was today? What needs to change?"></textarea>
+    <div class="input-row" style="margin-top:8px;">
+      <button class="btn" onclick="saveNotes()">Save Notes</button>
+    </div>
+  </div>
+
+  <div class="section-title">Daily Ratings</div>
+  <div class="card">
+    <div class="card-label">Rate Today</div>
+    <div class="input-row" style="margin-top:8px;">
+      <input type="number" id="dayRating" placeholder="Rating (1-10)" min="1" max="10">
+      <input type="text" id="dayNote" placeholder="One word summary">
+      <button class="btn" onclick="logRating()">Log</button>
+    </div>
+    <div id="ratingLog" style="margin-top:16px;"></div>
+  </div>
+</div>
+
+<!-- INVESTING -->
+
+<div class="page" id="page-investing">
+  <div class="page-header">
+    <div class="page-title">INVESTING <span>DASHBOARD</span></div>
+    <div class="page-sub">50% OF REVENUE INVESTED — SCHWAB CUSTODIAL</div>
+  </div>
+
+  <div class="grid-4" style="margin-bottom:16px;">
+    <div class="card">
+      <div class="card-label">Portfolio Value</div>
+      <div class="card-value">$<span id="portfolioValue">0</span></div>
+      <div class="card-sub">starting: $4,000</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Total Invested</div>
+      <div class="card-value">$<span id="totalInvested">4000</span></div>
+      <div class="card-sub">from business + savings</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Money Split</div>
+      <div class="card-value">50%</div>
+      <div class="card-sub">of every dollar in</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Platform</div>
+      <div class="card-value" style="font-size:24px;">SCHWAB</div>
+      <div class="card-sub">custodial account</div>
+    </div>
+  </div>
+
+  <div class="section-title">Portfolio Allocation</div>
+  <div class="card">
+    <div class="stat-row"><span class="stat-label">QQQ — Nasdaq 100 ETF</span><span class="stat-val">25% — $1,000</span></div>
+    <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:25%"></div></div></div>
+    <div class="stat-row"><span class="stat-label">SPYG — S&P 500 Growth ETF</span><span class="stat-val">25% — $1,000</span></div>
+    <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:25%"></div></div></div>
+    <div class="stat-row"><span class="stat-label">AMZN</span><span class="stat-val">10% — $400</span></div>
+    <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill yellow" style="width:10%"></div></div></div>
+    <div class="stat-row"><span class="stat-label">NVDA</span><span class="stat-val">10% — $400</span></div>
+    <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill yellow" style="width:10%"></div></div></div>
+    <div class="stat-row"><span class="stat-label">GOOGL</span><span class="stat-val">10% — $400</span></div>
+    <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill yellow" style="width:10%"></div></div></div>
+    <div class="stat-row"><span class="stat-label">MSFT</span><span class="stat-val">10% — $400</span></div>
+    <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill yellow" style="width:10%"></div></div></div>
+    <div class="stat-row"><span class="stat-label">SMR — Nuclear Energy (Speculative)</span><span class="stat-val">10% — $400</span></div>
+    <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill red" style="width:10%"></div></div></div>
+  </div>
+
+  <div class="section-title">Investing Rules</div>
+  <div class="card">
+    <div class="stat-row"><span class="stat-label">Adding money</span><span class="stat-val">50% SPYG/QQQ + 50% stocks</span></div>
+    <div class="stat-row"><span class="stat-label">Weak markets</span><span class="stat-val">Best time to buy</span></div>
+    <div class="stat-row"><span class="stat-label">Strong markets</span><span class="stat-val">Find weak tech stocks vs QQQ</span></div>
+    <div class="stat-row"><span class="stat-label">Zero risk money</span><span class="stat-val">Buy GBIL</span></div>
+    <div class="stat-row"><span class="stat-label">Goal</span><span class="stat-val">Learn — don't fear loss</span></div>
+    <div class="stat-row"><span class="stat-label">Revenue split</span><span class="stat-val">50% invest / 30% business / 20% personal</span></div>
+  </div>
+
+  <div class="section-title">Update Portfolio</div>
+  <div class="card">
+    <div class="input-row">
+      <input type="number" id="portfolioInput" placeholder="Current portfolio value ($)">
+      <button class="btn" onclick="updatePortfolio()">Update</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// STATE
+let state = {
+  day: 1,
+  mrr: 0,
+  leads: 1015,
+  clients: 0,
+  zooms: 0,
+  calls: 0,
+  weight: 174,
+  calories: 0,
+  water: 0,
+  portfolio: 4000,
+  streak: 0,
+  ratings: [],
+  weightLog: [{date: 'Apr 20', weight: 174, note: 'Starting weight'}],
+  callLog: [],
+  habits: {},
+  journalGoals: '',
+  journalNotes: '',
+  dailyTask: 'Record Loom video using demo site template'
+};
+
+const HABITS = [
+  'No phone first 30 min',
+  'Cold shower',
+  'Stretch 10 min',
+  'Bible/Pray',
+  'Journal 3 goals',
+  '3,600 calories',
+  '100oz water',
+  'Workout',
+  '1 hour Fish Systems',
+  'Read 10 pages'
+];
+
+const STRETCH_EXERCISES = [
+  {name: 'Chest Opener', duration: 60},
+  {name: 'Hip Flexor Lunge (Left)', duration: 60},
+  {name: 'Hip Flexor Lunge (Right)', duration: 60},
+  {name: 'Cat-Cow', duration: 60},
+  {name: 'Deep Squat Hold', duration: 60},
+  {name: 'Hamstring Stretch (Left)', duration: 45},
+  {name: 'Hamstring Stretch (Right)', duration: 45},
+  {name: 'Pull Through (Left)', duration: 60},
+  {name: 'Pull Through (Right)', duration: 60},
+];
+
+let timerInterval = null;
+let timerSeconds = 60;
+let timerExIdx = 0;
+let timerRunning = false;
+
+const LAUNCH_CHECKLIST = [
+  {text: 'Scrape 2,500 plumber contacts by May 10', date: 'May 10'},
+  {text: 'Demo site template filled and ready to deploy', date: 'June 1'},
+  {text: 'Zoom presentation / demo ready', date: 'June 1'},
+  {text: 'Script finalized and memorized', date: 'June 1'},
+  {text: 'Record Loom video', date: 'June 1'},
+  {text: 'Present final business plan to parents', date: 'Done ✓'},
+  {text: 'File LLC — Maryland', date: 'May 16'},
+  {text: 'Get EIN from IRS.gov', date: 'May 16'},
+  {text: 'Open business bank account', date: 'May 16'},
+  {text: 'Set up Stripe', date: 'May 16'},
+  {text: 'Set up Wix Payments', date: 'May 16'},
+  {text: 'Open Fidelity/Schwab custodial account', date: 'May 16'},
+  {text: 'Fix email — gmai.com to gmail.com', date: 'ASAP'},
+  {text: 'Set up Google Sheet CRM', date: 'June 1'},
+  {text: '100 calls per day starting June 1', date: 'June 1'},
+];
+
+const AGENCY_PROCESS = [
+  'Find business/lead',
+  'Cold call',
+  'Schedule follow up call — send reminder',
+  'Send text after call',
+  'Build demo site',
+  'Duplicate site template',
+  'Change site name to business name',
+  'Fill title with business name at top',
+  'Update name and city near title',
+  'Generate About Us',
+  'Change Schedule Now to booking link or Call Now with phone number',
+  'Add 6 reviews',
+  'Add service areas and locations on map',
+  'Add info at footer and hook up social media links across all pages',
+  'Add AI Leadbot',
+  'Zoom call — pitch and share to customer',
+  'Set up customer inbox with emailing',
+  'Have them go through Google Search Console',
+  'Test inbox and tools — make sure they\'re happy',
+  'Publish website — add $40/mon Wix plan',
+  'Add their domain',
+  'Charge client — set up monthly pricing',
+  'Send onboarding email confirmation and welcome',
+  'Finish adding SEO',
+  'Go through SEO setup checklist',
+  'Check in one week later',
+  'Send monthly payment link',
+];
+
+let launchChecks = new Array(LAUNCH_CHECKLIST.length).fill(false);
+let agencyChecks = new Array(AGENCY_PROCESS.length).fill(false);
+
+// INIT
+function init() {
+  updateNavDate();
+  updateOverview();
+  renderHabits();
+  renderWeekGrid();
+  renderLaunchChecklist();
+  renderAgencyProcess();
+  renderMainChecklist();
+  renderRatingLog();
+  updateBodyPage();
+}
+
+function updateNavDate() {
+  const now = new Date();
+  document.getElementById('navDate').textContent = now.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+  document.getElementById('todayDateHabit').textContent = now.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'});
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function updateOverview() {
+  document.getElementById('dayCount').textContent = state.day;
+  document.getElementById('overviewMRR').textContent = state.mrr.toLocaleString();
+  document.getElementById('overviewLeads').textContent = state.leads.toLocaleString();
+  document.getElementById('overviewWeight').textContent = state.weight;
+
+  const dayPct = Math.round((state.day / 365) * 100);
+  const leadPct = Math.round((state.leads / 2500) * 100);
+  const mrrPct = Math.round((state.mrr / 10000) * 100);
+  const weightPct = Math.round(((state.weight - 174) / 26) * 100);
+
+  document.getElementById('dayPct').textContent = dayPct + '%';
+  document.getElementById('leadPct').textContent = leadPct + '%';
+  document.getElementById('mrrPct').textContent = mrrPct + '%';
+  document.getElementById('weightPct').textContent = Math.max(0, weightPct) + '%';
+
+  document.getElementById('dayBar').style.width = dayPct + '%';
+  document.getElementById('leadBar').style.width = leadPct + '%';
+  document.getElementById('mrrBar').style.width = mrrPct + '%';
+  document.getElementById('weightBar').style.width = Math.max(0, weightPct) + '%';
+}
+
+function renderHabits() {
+  const today = new Date().toDateString();
+  if (!state.habits[today]) state.habits[today] = {};
+  
+  const container = document.getElementById('habitCheckList');
+  container.innerHTML = '';
+  
+  let done = 0;
+  HABITS.forEach((habit, i) => {
+    const checked = state.habits[today][i] || false;
+    if (checked) done++;
+    const item = document.createElement('div');
+    item.className = 'checklist-item' + (checked ? ' done' : '');
+    item.innerHTML = `<div class="check-box"></div><div class="check-text">${habit}</div>`;
+    item.onclick = () => {
+      state.habits[today][i] = !checked;
+      renderHabits();
+    };
+    container.appendChild(item);
+  });
+  
+  document.getElementById('todayScore').textContent = done + '/' + HABITS.length;
+}
+
+function renderWeekGrid() {
+  const container = document.getElementById('weekGrid');
+  container.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'habit-dot';
+    container.appendChild(dot);
+  }
+}
+
+function renderLaunchChecklist() {
+  const container = document.getElementById('launchChecklist');
+  if (!container) return;
+  container.innerHTML = '';
+  LAUNCH_CHECKLIST.forEach((item, i) => {
+    const el = document.createElement('div');
+    el.className = 'checklist-item' + (launchChecks[i] ? ' done' : '');
+    el.innerHTML = `<div class="check-box"></div><div class="check-text">${item.text}</div><div class="check-date">${item.date}</div>`;
+    el.onclick = () => { launchChecks[i] = !launchChecks[i]; renderLaunchChecklist(); renderMainChecklist(); };
+    container.appendChild(el);
+  });
+}
+
+function renderMainChecklist() {
+  const container = document.getElementById('mainChecklist');
+  if (!container) return;
+  container.innerHTML = '';
+  LAUNCH_CHECKLIST.forEach((item, i) => {
+    const el = document.createElement('div');
+    el.className = 'checklist-item' + (launchChecks[i] ? ' done' : '');
+    el.innerHTML = `<div class="check-box"></div><div class="check-text">${item.text}</div><div class="check-date">${item.date}</div>`;
+    el.onclick = () => { launchChecks[i] = !launchChecks[i]; renderLaunchChecklist(); renderMainChecklist(); };
+    container.appendChild(el);
+  });
+}
+
+function renderAgencyProcess() {
+  const container = document.getElementById('agencyProcess');
+  if (!container) return;
+  container.innerHTML = '';
+  AGENCY_PROCESS.forEach((item, i) => {
+    const el = document.createElement('div');
+    el.className = 'checklist-item' + (agencyChecks[i] ? ' done' : '');
+    el.innerHTML = `<div class="check-box"></div><div class="check-text">${i+1}. ${item}</div>`;
+    el.onclick = () => { agencyChecks[i] = !agencyChecks[i]; renderAgencyProcess(); };
+    container.appendChild(el);
+  });
+}
+
+function updateBodyPage() {
+  document.getElementById('currentWeight').textContent = state.weight;
+  document.getElementById('toGain').textContent = Math.max(0, 200 - state.weight);
+  document.getElementById('calorieDisplay').textContent = state.calories.toLocaleString();
+  document.getElementById('waterDisplay').textContent = state.water;
+  
+  const calPct = Math.min(100, Math.round((state.calories / 3600) * 100));
+  const waterPct = Math.min(100, Math.round((state.water / 100) * 100));
+  document.getElementById('calPct').textContent = calPct + '%';
+  document.getElementById('waterPct').textContent = waterPct + '%';
+  document.getElementById('calBar').style.width = calPct + '%';
+  document.getElementById('waterBar').style.width = waterPct + '%';
+}
+
+// ACTIONS
+function updateDailyTask() {
+  const val = document.getElementById('taskInput').value.trim();
+  if (val) {
+    state.dailyTask = val;
+    document.getElementById('dailyTask').textContent = val;
+    document.getElementById('taskInput').value = '';
+  }
+}
+
+function updateClients() {
+  const val = parseInt(document.getElementById('inputClients').value);
+  if (!isNaN(val)) {
+    state.clients = val;
+    state.mrr = val * 442;
+    document.getElementById('clientCount').textContent = val;
+    document.getElementById('mrrDisplay').textContent = state.mrr.toLocaleString();
+    document.getElementById('projectedMRR').textContent = '$' + state.mrr.toLocaleString();
+    document.getElementById('mrrGap').textContent = '$' + Math.max(0, 10000 - state.mrr).toLocaleString();
+    document.getElementById('clientProgress').textContent = val + ' / 23';
+    document.getElementById('clientProgressBar').style.width = Math.min(100, (val/23)*100) + '%';
+    document.getElementById('overviewMRR').textContent = state.mrr.toLocaleString();
+    document.getElementById('inputClients').value = '';
+    updateOverview();
+  }
+}
+
+function updateLeads() {
+  const val = parseInt(document.getElementById('inputLeads').value);
+  if (!isNaN(val)) {
+    state.leads = val;
+    document.getElementById('leadsDisplay').textContent = val.toLocaleString();
+    document.getElementById('overviewLeads').textContent = val.toLocaleString();
+    document.getElementById('leadProgress').textContent = val.toLocaleString() + ' / 2,500';
+    document.getElementById('leadProgressBar').style.width = Math.min(100, (val/2500)*100) + '%';
+    document.getElementById('inputLeads').value = '';
+    updateOverview();
+  }
+}
+
+function updateZooms() {
+  const val = parseInt(document.getElementById('inputZooms').value);
+  if (!isNaN(val)) {
+    state.zooms = val;
+    document.getElementById('zoomsDisplay').textContent = val;
+    document.getElementById('inputZooms').value = '';
+  }
+}
+
+function logCalls() {
+  const val = parseInt(document.getElementById('inputCalls').value);
+  if (!isNaN(val)) {
+    state.calls += val;
+    const today = new Date().toLocaleDateString('en-US', {month:'short', day:'numeric'});
+    const container = document.getElementById('callLog');
+    const entry = document.createElement('div');
+    entry.className = 'stat-row';
+    entry.innerHTML = `<span class="stat-label">${today}</span><span class="stat-val">+${val} calls (${state.calls} total)</span>`;
+    container.prepend(entry);
+    document.getElementById('inputCalls').value = '';
+  }
+}
+
+function logWeight() {
+  const val = parseFloat(document.getElementById('inputWeight').value);
+  if (!isNaN(val)) {
+    const prev = state.weight;
+    state.weight = val;
+    const delta = (val - prev).toFixed(1);
+    const today = new Date().toLocaleDateString('en-US', {month:'short', day:'numeric'});
+    state.weightLog.unshift({date: today, weight: val, delta: delta});
+    document.getElementById('inputWeight').value = '';
+    renderWeightLog();
+    updateBodyPage();
+    updateOverview();
+  }
+}
+
+function renderWeightLog() {
+  const container = document.getElementById('weightLog');
+  container.innerHTML = '';
+  state.weightLog.slice(0, 10).forEach(entry => {
+    const el = document.createElement('div');
+    el.className = 'weight-entry';
+    const deltaClass = entry.delta > 0 ? 'up' : entry.delta < 0 ? 'down' : '';
+    const deltaText = entry.delta ? (entry.delta > 0 ? '+' + entry.delta + ' lbs' : entry.delta + ' lbs') : entry.note || '';
+    el.innerHTML = `<div class="weight-date">${entry.date}</div><div class="weight-val">${entry.weight}</div><div class="weight-delta ${deltaClass}">${deltaText}</div>`;
+    container.appendChild(el);
+  });
+}
+
+function logCalories() {
+  const val = parseInt(document.getElementById('inputCalories').value);
+  if (!isNaN(val)) {
+    state.calories = val;
+    document.getElementById('inputCalories').value = '';
+    updateBodyPage();
+  }
+}
+
+function logWater() {
+  const val = parseInt(document.getElementById('inputWater').value);
+  if (!isNaN(val)) {
+    state.water = val;
+    document.getElementById('inputWater').value = '';
+    updateBodyPage();
+  }
+}
+
+function updatePortfolio() {
+  const val = parseInt(document.getElementById('portfolioInput').value);
+  if (!isNaN(val)) {
+    state.portfolio = val;
+    document.getElementById('portfolioValue').textContent = val.toLocaleString();
+    document.getElementById('portfolioInput').value = '';
+  }
+}
+
+function saveJournal() {
+  state.journalGoals = document.getElementById('journalGoals').value;
+  alert('Goals saved.');
+}
+
+function saveNotes() {
+  state.journalNotes = document.getElementById('journalNotes').value;
+  alert('Notes saved.');
+}
+
+function logRating() {
+  const rating = document.getElementById('dayRating').value;
+  const note = document.getElementById('dayNote').value;
+  if (rating) {
+    const today = new Date().toLocaleDateString('en-US', {month:'short', day:'numeric'});
+    state.ratings.unshift({date: today, rating, note});
+    document.getElementById('dayRating').value = '';
+    document.getElementById('dayNote').value = '';
+    renderRatingLog();
+  }
+}
+
+function renderRatingLog() {
+  const container = document.getElementById('ratingLog');
+  if (!container) return;
+  container.innerHTML = '';
+  state.ratings.slice(0, 10).forEach(entry => {
+    const el = document.createElement('div');
+    el.className = 'stat-row';
+    const color = entry.rating >= 9 ? 'var(--accent)' : entry.rating >= 7 ? 'var(--accent3)' : 'var(--accent2)';
+    el.innerHTML = `<span class="stat-label">${entry.date}</span><span style="font-family:var(--font-display);font-size:22px;color:${color}">${entry.rating}</span><span class="stat-val">${entry.note || ''}</span>`;
+    container.appendChild(el);
+  });
+}
+
+// TIMER
+function updateTimerDisplay() {
+  const min = Math.floor(timerSeconds / 60).toString().padStart(2,'0');
+  const sec = (timerSeconds % 60).toString().padStart(2,'0');
+  document.getElementById('timerDisplay').textContent = min + ':' + sec;
+  document.getElementById('timerExercise').textContent = STRETCH_EXERCISES[timerExIdx]?.name || 'Done!';
+}
+
+function startTimer() {
+  if (timerRunning) return;
+  timerRunning = true;
+  timerInterval = setInterval(() => {
+    timerSeconds--;
+    if (timerSeconds <= 0) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      if (timerExIdx < STRETCH_EXERCISES.length - 1) {
+        timerExIdx++;
+        timerSeconds = STRETCH_EXERCISES[timerExIdx].duration;
+        updateTimerDisplay();
+      } else {
+        document.getElementById('timerDisplay').textContent = 'DONE';
+        document.getElementById('timerExercise').textContent = 'Stretch complete!';
+        return;
+      }
+    }
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function pauseTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerExIdx = 0;
+  timerSeconds = STRETCH_EXERCISES[0].duration;
+  updateTimerDisplay();
+}
+
+function nextExercise() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  if (timerExIdx < STRETCH_EXERCISES.length - 1) {
+    timerExIdx++;
+    timerSeconds = STRETCH_EXERCISES[timerExIdx].duration;
+    updateTimerDisplay();
+  }
+}
+
+// BOOT
+init();
+updateTimerDisplay();
+</script>
+
+</body>
+</html>
